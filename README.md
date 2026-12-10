@@ -20,7 +20,7 @@
 - **Switches.** Wear detection, game mode, spatial audio.
 - **Live, not polled.** The buds push changes, so a mode you switch on the buds or
   from your phone appears right away.
-- **Keyboard first.** `n` ANC, `s` Smart ANC, `t` transparency, `o` off, `1`–`4` EQ,
+- **Keyboard first.** `n` ANC, `s` Smart ANC, `a` Adaptive, `t` transparency, `o` off, `1`–`4` EQ,
   `j`/`k` and Enter to move, Esc to close. Right-click the bar icon to cycle modes.
 
 ## What Linux gave you before
@@ -51,6 +51,7 @@ Bars are drawn against a 100 MiB / 2% CPU / 10 packages / 1 MB scale.
 | Earbuds | Status |
 |---|---|
 | OnePlus Buds 3 | Everything above, verified on hardware (firmware 127.127.101) |
+| OnePlus Buds 4 | ANC, Adaptive, transparency, off, wear detection, game mode, spatial audio and battery, verified on hardware (firmware 138.138.105). No EQ presets yet |
 | Other OnePlus / OPPO / realme buds on HeyMelody | Battery and basic noise control, untested |
 
 To add full support for another model, add its product ID to `MODELS` in

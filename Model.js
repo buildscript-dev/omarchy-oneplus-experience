@@ -11,6 +11,7 @@ var GLYPH_BUDS = "󱡏"
 var MODE_NAMES = {
   anc: "Noise Cancellation",
   smart: "Smart ANC",
+  adaptive: "Adaptive",
   transparency: "Transparency",
   off: "Off"
 }

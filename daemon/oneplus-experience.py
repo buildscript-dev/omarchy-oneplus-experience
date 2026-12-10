@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import select
 import shutil
 import socket
@@ -56,9 +57,9 @@ FEATURES = {
 # Noise-control bit indices. The Buds read back a different bit than they are
 # written with for Off and Transparency; HeyMelody's catalogue lists both.
 NOISE_BITS_READ = {0: "off", 3: "off", 1: "anc", 2: "transparency", 8: "transparency",
-                   4: "anc", 5: "anc", 6: "anc", 7: "smart"}
+                   4: "anc", 5: "anc", 6: "anc", 7: "smart", 11: "adaptive"}
 LEVEL_BITS = {4: "max", 5: "moderate", 6: "mild"}
-NOISE_BITS_WRITE = {"off": 0, "transparency": 2, "smart": 7}
+NOISE_BITS_WRITE = {"off": 0, "transparency": 2, "smart": 7, "adaptive": 11}
 LEVEL_WRITE = {"max": 4, "moderate": 5, "mild": 6}
 
 # Product ids (little-endian as sent, printed big-endian) -> model.
@@ -70,6 +71,15 @@ MODELS = {
         # protocol index -> name, from HeyMelody's equalizerMode for this id.
         "eq": {0: "Balanced", 1: "Deep Sea Bass", 2: "Pure Vocals", 3: "Bright & Crisp"},
         "features": ["wear", "game", "spatial"],
+    },
+    # Verified on firmware 138.138.105. Mode writes use the 2-byte mask the Buds 4 report.
+    "065414": {
+        "name": "OnePlus Buds 4",
+        "modes": ["anc", "adaptive", "transparency", "off"],
+        "levels": [],
+        "eq": {},
+        "features": ["wear", "game", "spatial"],
+        "mask_bytes": 2,
     },
 }
 GENERIC_MODEL = {"name": "", "modes": ["anc", "transparency", "off"], "levels": [], "eq": {}, "features": []}
@@ -116,9 +126,11 @@ def log(*args) -> None:
 
 def bluetoothctl(*args: str, timeout: float = 10) -> str:
     try:
-        return subprocess.run(["bluetoothctl", *args], capture_output=True, text=True, timeout=timeout).stdout
+        out = subprocess.run(["bluetoothctl", *args], capture_output=True, text=True, timeout=timeout).stdout
     except (subprocess.TimeoutExpired, FileNotFoundError):
         return ""
+    # bluetoothctl 5.8x colours some device lines even when piped.
+    return re.sub(r"\x1b\[[0-9;]*m", "", out)
 
 
 def load_config() -> dict:
@@ -472,7 +484,7 @@ class Daemon:
         return "ok"
 
     def write_noise(self, bit: int) -> None:
-        width = bit // 8 + 1
+        width = max(bit // 8 + 1, self.model().get("mask_bytes", 1))
         mask = (1 << bit).to_bytes(width, "little")
         self.send(SET_ANC, b"\x01\x01" + mask)
 

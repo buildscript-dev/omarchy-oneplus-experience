@@ -138,6 +138,7 @@ Panel {
         else if (!root.live) return
         else if (key === "n") pods.setNoiseMode("anc")
         else if (key === "s") pods.setNoiseMode("smart")
+        else if (key === "a") pods.setNoiseMode("adaptive")
         else if (key === "t") pods.setNoiseMode("transparency")
         else if (key === "o") pods.setNoiseMode("off")
         else if (key >= "1" && key <= "9") {
